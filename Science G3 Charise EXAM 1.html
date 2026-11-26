@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge Primary Science Grade 3 — Comprehensive Exam Quiz</title>
+  <!-- Load Tailwind CSS for responsive, modern styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean educational legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Smooth progress bar and option transitions */
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Sticky Exam Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Improve Class Custom SVG Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm shrink-0">
+          <!-- Custom SVG Emblem: Leaf + Atom/Pulse -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base">Improve Class</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              Grade 3 Science
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Topic 2: Plants &amp; Topic 3: Humans and Other Animals</p>
+        </div>
+      </div>
+
+      <!-- Live Exam Controls: Score Badge, Timer, and Finish/Restart -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Score Counter -->
+        <div id="liveScorePill" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Score: <strong id="headerScore" class="text-slate-900">0</strong>/<span id="headerAnswered">0</span></span>
+        </div>
+
+        <!-- 35-Minute Countdown Timer -->
+      <!-- Live Exam Controls: Score Badge and Finish/Restart -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Score Counter -->
+        <div id="liveScorePill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Score: <strong id="headerScore" class="text-slate-900">0</strong>/<span id="headerAnswered">0</span></span>
+        </div>
+
+        <!-- Submit / Finish Button -->
+        <button id="finishExamBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-xs">
+          Finish Exam
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Progress Bar -->
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Topic Filter & Quick Navigation Strip (Exam View) -->
+    <section id="examWorkspace" class="space-y-6">
+      <!-- Filter & Status Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter questions by topic">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Filter:</span>
+          <button type="button" data-filter="ALL" class="filter-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-xs cursor-pointer transition">
+            All Questions (35)
+          </button>
+          <button type="button" data-filter="Topic 2" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+            Topic 2: Plants (16)
+          </button>
+          <button type="button" data-filter="Topic 3" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+            Topic 3: Animals &amp; Humans (19)
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-slate-500">
+          <span>Question <strong id="currentIndexLabel" class="text-slate-900">1</strong> of <strong id="filteredTotalLabel" class="text-slate-900">35</strong></span>
+          <span class="hidden md:inline text-slate-300">|</span>
+          <span class="hidden md:inline text-amber-700 font-medium">Answers lock immediately upon selection</span>
+        </div>
+      </div>
+
+      <!-- Question Palette / Jump Map -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">Question Navigator</span>
+          <div class="flex items-center gap-3 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Correct</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Incorrect</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 inline-block"></span> Unanswered</span>
+          </div>
+        </div>
+        <div id="questionPalette" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Active Question Card -->
+      <article id="questionCard" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm animate-fade-in">
+        <!-- Subtopic Badge & Question Number -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="topicBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Topic 2 • 2.1 Parts of plants
+            </span>
+            <span id="lockStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+              Unlocked — Select an answer
+            </span>
+          </div>
+          <span id="qNumberPill" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Q1 / 35</span>
+        </div>
+
+        <!-- Question Prompt -->
+        <h1 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-5">
+          Loading question...
+        </h1>
+
+        <!-- High-Resolution Inline Scientific Diagram Container (Shown on illustrated questions) -->
+        <div id="diagramContainer" class="hidden mb-6 rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3 sm:p-5 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span id="diagramCaption" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Scientific Diagram
+            </span>
+            <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+              HD Vector Illustration
+            </span>
+          </div>
+          <div id="diagramViewport" class="w-full overflow-x-auto flex items-center justify-center"></div>
+        </div>
+
+        <!-- Multiple-Choice Options Container -->
+        <div id="optionsContainer" class="space-y-3" role="radiogroup" aria-labelledby="questionText">
+          <!-- Options injected dynamically -->
+        </div>
+
+        <!-- Immediate Feedback & Explanation Box -->
+        <div id="feedbackBox" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border text-sm leading-relaxed animate-fade-in">
+          <div class="flex items-start gap-3">
+            <div id="feedbackIcon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-white"></div>
+            <div class="space-y-1">
+              <p id="feedbackHeading" class="font-bold text-base"></p>
+              <p id="feedbackExplanation" class="text-slate-700"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm flex items-center gap-2 cursor-pointer transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            Previous
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs transition">
+              Next Question
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Final Score Report & Topic-by-Topic Breakdown (Hidden until exam finishes) -->
+    <section id="reportSection" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div>
+            <span id="reportEndReason" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 mb-3">
+              Examination Completed
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Final Science Exam Report</h2>
+            <p class="text-sm text-slate-500 mt-1">Cambridge Primary Science Grade 3 • Topics 2 &amp; 3 Comprehensive Assessment</p>
+          </div>
+
+          <!-- Score Ring / Card -->
+          <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:px-6">
+            <div class="text-center">
+              <div id="finalPercentage" class="text-3xl sm:text-4xl font-extrabold text-emerald-600">0%</div>
+              <div id="finalGradeBadge" class="text-xs font-bold uppercase tracking-wider text-slate-500 mt-0.5">Grade</div>
+            </div>
+            <div class="h-12 w-px bg-slate-200"></div>
+            <div class="text-xs sm:text-sm space-y-1 text-slate-600">
+              <div>Correct: <strong id="reportCorrectCount" class="text-emerald-700">0</strong></div>
+              <div>Incorrect: <strong id="reportWrongCount" class="text-rose-600">0</strong></div>
+              <div>Unanswered: <strong id="reportUnansweredCount" class="text-slate-800">0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Topic-by-Topic Performance Breakdown -->
+        <div class="mt-6">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Subtopic Mastery Breakdown</h3>
+          <div id="breakdownGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Subtopic progress cards injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button id="reviewAnswersBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm cursor-pointer transition">
+            Review Questions &amp; Explanations
+          </button>
+          <button id="restartExamBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Restart Exam (New Shuffle)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirmation Modal (Replaces alert()/confirm()) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-xl animate-fade-in">
+      <h3 class="text-lg font-bold text-slate-900">Submit Examination Now?</h3>
+      <p id="confirmModalText" class="text-sm text-slate-600 mt-2 leading-relaxed">
+        You still have unanswered questions. Are you sure you want to end the exam and view your score report?
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="cancelFinishBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold cursor-pointer">
+          Continue Exam
+        </button>
+        <button id="confirmFinishBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+          Yes, Submit Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer with Improve Class & Attribution Credit -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-semibold text-slate-700">Improve Class</span>
+        <span>• Cambridge Primary Science Grade 3 Practice Exam</span>
+      </div>
+      <div class="font-medium text-slate-600">
+        Made by Sujato Andika Nanda
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * High-resolution inline SVG scientific diagrams mapped by question ID.
+     * Crisp vector artwork with clear labels so questions work completely offline.
+     */
+    const QUESTION_DIAGRAMS = {
+      1: {
+        caption: "Diagram 2.1 — Flowering Plant Structure",
+        svg: `
+          <svg viewBox="0 0 640 270" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Flowering plant showing flower, leaf, stem, and roots in soil">
+            <rect x="0" y="0" width="640" height="270" rx="14" fill="#f8fafc"/>
+            <rect x="0" y="176" width="640" height="94" fill="#92400e" opacity="0.16"/>
+            <line x1="20" y1="176" x2="620" y2="176" stroke="#78350f" stroke-width="2.5"/>
+            <text x="34" y="196" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#78350f">SOIL (Below Ground)</text>
+            <!-- Roots -->
+            <path d="M230 176 Q220 205 185 232 M230 176 Q230 212 225 248 M230 176 Q245 205 278 234 M205 215 L175 218 M248 210 L288 206" stroke="#b45309" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M212 195 L192 190 M240 194 L265 188" stroke="#d97706" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Stem -->
+            <path d="M230 176 Q233 125 230 74" stroke="#16a34a" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- Leaf -->
+            <path d="M231 132 Q272 106 312 122 Q278 152 231 132 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+            <line x1="234" y1="131" x2="306" y2="123" stroke="#dcfce7" stroke-width="1.5"/>
+            <!-- Flower -->
+            <g transform="translate(230, 62)">
+              <circle cx="0" cy="-22" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+              <circle cx="21" cy="-7" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+              <circle cx="13" cy="18" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+              <circle cx="-13" cy="18" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+              <circle cx="-21" cy="-7" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+              <circle cx="0" cy="0" r="12" fill="#a16207"/>
+            </g>
+            <!-- Callouts -->
+            <line x1="258" y1="62" x2="365" y2="45" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="365" y="30" width="235" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="377" y="50" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Part A: Makes seeds &amp; attracts bees</text>
+
+            <line x1="305" y1="122" x2="365" y2="105" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="365" y="90" width="235" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="377" y="110" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Part B: Uses sunlight to make food</text>
+
+            <line x1="278" y1="230" x2="365" y2="215" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="365" y="198" width="235" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="377" y="220" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#047857">Part C: Anchors plant &amp; takes water</text>
+          </svg>
+        `
+      },
+      4: {
+        caption: "Diagram 2.2 — Water Transport Pathway in a Plant",
+        svg: `
+          <svg viewBox="0 0 640 250" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Water path from soil through roots and stem into leaves">
+            <defs>
+              <marker id="blueArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#0284c7"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="640" height="250" rx="14" fill="#f0f9ff"/>
+            <rect x="0" y="175" width="640" height="75" fill="#bae6fd" opacity="0.45"/>
+            <line x1="0" y1="175" x2="640" y2="175" stroke="#0284c7" stroke-width="2"/>
+            <!-- Roots -->
+            <path d="M180 175 Q165 205 130 228 M180 175 Q182 208 182 238 M180 175 Q200 205 235 226" stroke="#0369a1" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <!-- Stem -->
+            <rect x="174" y="65" width="12" height="110" rx="5" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+            <!-- Leaves -->
+            <path d="M186 115 Q235 88 278 106 Q236 135 186 115 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+            <path d="M174 88 Q122 62 82 82 Q124 110 174 88 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+            <!-- Upward water flow arrows -->
+            <line x1="150" y1="215" x2="173" y2="184" stroke="#0284c7" stroke-width="3" marker-end="url(#blueArrow)"/>
+            <line x1="180" y1="162" x2="180" y2="96" stroke="#0284c7" stroke-width="3" marker-end="url(#blueArrow)"/>
+            <line x1="190" y1="114" x2="245" y2="106" stroke="#0284c7" stroke-width="3" marker-end="url(#blueArrow)"/>
+            <!-- Step Labels -->
+            <rect x="315" y="34" width="290" height="44" rx="10" fill="#ffffff" stroke="#7dd3fc"/>
+            <text x="330" y="54" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0369a1">1. Absorbed from soil by ROOTS</text>
+            <text x="330" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">Water &amp; minerals enter through root hairs</text>
+
+            <rect x="315" y="92" width="290" height="44" rx="10" fill="#ffffff" stroke="#7dd3fc"/>
+            <text x="330" y="112" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0369a1">2. Transported upward by STEM</text>
+            <text x="330" y="128" font-family="Inter, sans-serif" font-size="11" fill="#334155">Carried from roots to upper plant parts</text>
+
+            <rect x="315" y="150" width="290" height="44" rx="10" fill="#ffffff" stroke="#7dd3fc"/>
+            <text x="330" y="170" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0369a1">3. Delivered to LEAVES &amp; flower</text>
+            <text x="330" y="186" font-family="Inter, sans-serif" font-size="11" fill="#334155">Used with sunlight &amp; CO₂ to make food</text>
+          </svg>
+        `
+      },
+      10: {
+        caption: "Diagram 2.4 — Fair Test: Warmth & Seed Germination (Bean A vs. Bean B)",
+        svg: `
+          <svg viewBox="0 0 640 245" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Bean A on warm sunny windowsill versus Bean B in cold fridge">
+            <rect x="0" y="0" width="640" height="245" rx="14" fill="#fffbeb"/>
+            <!-- Card A -->
+            <rect x="24" y="20" width="284" height="205" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+            <text x="42" y="45" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#b45309">BEAN A — Warm Place</text>
+            <circle cx="272" cy="46" r="16" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+            <text x="42" y="65" font-family="Inter, sans-serif" font-size="12" fill="#475569">Sunny windowsill • Wet cotton wool</text>
+            <!-- Saucer + Sprouting bean -->
+            <ellipse cx="166" cy="158" rx="74" ry="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <ellipse cx="166" cy="146" rx="54" ry="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+            <ellipse cx="166" cy="138" rx="13" ry="8" fill="#a16207"/>
+            <path d="M166 130 Q166 102 152 92 M166 112 Q182 96 192 104" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <text x="166" y="195" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#15803d">Warmth + Water → Sprouts!</text>
+
+            <!-- Card B -->
+            <rect x="332" y="20" width="284" height="205" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+            <text x="350" y="45" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#0369a1">BEAN B — Cold Place</text>
+            <rect x="556" y="30" width="44" height="24" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="578" y="46" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0369a1">FRIDGE</text>
+            <text x="350" y="65" font-family="Inter, sans-serif" font-size="12" fill="#475569">Cold fridge • Same wet cotton wool</text>
+            <!-- Saucer + Dormant bean -->
+            <ellipse cx="474" cy="158" rx="74" ry="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <ellipse cx="474" cy="146" rx="54" ry="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+            <ellipse cx="474" cy="138" rx="13" ry="8" fill="#92400e"/>
+            <text x="474" y="195" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0369a1">Too Cold → Does Not Germinate</text>
+          </svg>
+        `
+      },
+      14: {
+        caption: "Diagram 2.6 — Honeybee Pollination Cycle",
+        svg: `
+          <svg viewBox="0 0 640 230" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Five stages of pollination by bees between flowers">
+            <defs>
+              <marker id="amberArrow" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+                <path d="M0,0 L0,5 L6,2.5 z" fill="#d97706"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="640" height="230" rx="14" fill="#fefce8"/>
+            <!-- 5 Steps Row -->
+            <g transform="translate(20, 45)">
+              <rect width="108" height="135" rx="12" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
+              <circle cx="24" cy="24" r="13" fill="#eab308"/>
+              <text x="24" y="29" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#ffffff">2</text>
+              <text x="54" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Bright Flower</text>
+              <text x="54" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">&amp; Sweet Smell</text>
+              <text x="54" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#b45309" font-weight="600">Full of nectar</text>
+            </g>
+            <line x1="132" y1="112" x2="146" y2="112" stroke="#d97706" stroke-width="2.5" marker-end="url(#amberArrow)"/>
+
+            <g transform="translate(150, 45)">
+              <rect width="108" height="135" rx="12" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
+              <circle cx="24" cy="24" r="13" fill="#eab308"/>
+              <text x="24" y="29" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#ffffff">1</text>
+              <text x="54" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Bee Visits</text>
+              <text x="54" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">Drinks sweet</text>
+              <text x="54" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">nectar</text>
+            </g>
+            <line x1="262" y1="112" x2="276" y2="112" stroke="#d97706" stroke-width="2.5" marker-end="url(#amberArrow)"/>
+
+            <g transform="translate(280, 45)">
+              <rect width="108" height="135" rx="12" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
+              <circle cx="24" cy="24" r="13" fill="#eab308"/>
+              <text x="24" y="29" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#ffffff">3</text>
+              <text x="54" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Picks Up</text>
+              <text x="54" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">Pollen sticks</text>
+              <text x="54" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">to hairy legs</text>
+            </g>
+            <line x1="392" y1="112" x2="406" y2="112" stroke="#d97706" stroke-width="2.5" marker-end="url(#amberArrow)"/>
+
+            <g transform="translate(410, 45)">
+              <rect width="108" height="135" rx="12" fill="#ffffff" stroke="#facc15" stroke-width="2"/>
+              <circle cx="24" cy="24" r="13" fill="#eab308"/>
+              <text x="24" y="29" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#ffffff">4</text>
+              <text x="54" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Transfers</text>
+              <text x="54" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">Lands on next</text>
+              <text x="54" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">flower</text>
+            </g>
+            <line x1="522" y1="112" x2="536" y2="112" stroke="#d97706" stroke-width="2.5" marker-end="url(#amberArrow)"/>
+
+            <g transform="translate(540, 45)">
+              <rect width="84" height="135" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+              <circle cx="22" cy="24" r="12" fill="#059669"/>
+              <text x="22" y="29" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#ffffff">5</text>
+              <text x="42" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#065f46">Makes</text>
+              <text x="42" y="84" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#065f46">Seeds</text>
+            </g>
+          </svg>
+        `
+      },
+      17: {
+        caption: "Diagram 3.1 — 3D Model vs. 2D Diagram Representation",
+        svg: `
+          <svg viewBox="0 0 640 230" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Comparison between 2D flat drawing and 3D multi-angle model">
+            <rect x="0" y="0" width="640" height="230" rx="14" fill="#f8fafc"/>
+            <!-- 2D Box -->
+            <rect x="24" y="20" width="284" height="190" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="42" y="46" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#334155">2D Model (Flat Diagram)</text>
+            <rect x="55" y="64" width="130" height="90" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+            <text x="120" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Flat Drawing</text>
+            <text x="120" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#7f1d1d">(Length &amp; Width)</text>
+            <text x="42" y="182" font-family="Inter, sans-serif" font-size="12" fill="#475569">Shows one flat view on paper/screen</text>
+
+            <!-- 3D Box -->
+            <rect x="332" y="20" width="284" height="190" rx="12" fill="#ffffff" stroke="#0ea5e9" stroke-width="2"/>
+            <text x="350" y="46" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#0369a1">3D Model (Solid &amp; Explorable)</text>
+            <!-- Isometric Cube -->
+            <polygon points="474,64 522,88 474,112 426,88" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
+            <polygon points="426,88 474,112 474,162 426,138" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+            <polygon points="474,112 522,88 522,138 474,162" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+            <text x="350" y="182" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0f172a">Outside, inside &amp; all angles + real shape</text>
+          </svg>
+        `
+      },
+      20: {
+        caption: "Diagram 3.2 — Six Animal Groups & Arthropod Feature Check",
+        svg: `
+          <svg viewBox="0 0 640 230" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Six main animal groups and insect characteristics">
+            <rect x="0" y="0" width="640" height="230" rx="14" fill="#f0fdf4"/>
+            <text x="320" y="34" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#065f46">Six Main Animal Groups</text>
+            <!-- 6 Pills -->
+            <rect x="32" y="52" width="176" height="44" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+            <text x="120" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">1. Mammals</text>
+
+            <rect x="232" y="52" width="176" height="44" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+            <text x="320" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">2. Reptiles</text>
+
+            <rect x="432" y="52" width="176" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="520" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#047857">3. Insects (Largest)</text>
+
+            <rect x="32" y="108" width="176" height="44" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+            <text x="120" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">4. Birds</text>
+
+            <rect x="232" y="108" width="176" height="44" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+            <text x="320" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">5. Amphibians</text>
+
+            <rect x="432" y="108" width="176" height="44" rx="10" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+            <text x="520" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">6. Fish</text>
+
+            <rect x="32" y="168" width="576" height="42" rx="10" fill="#065f46"/>
+            <text x="320" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#ffffff">All Insects Have: 6 Legs • Antennae on Head • Hard Outer Shell</text>
+          </svg>
+        `
+      },
+      23: {
+        caption: "Diagram 3.3 — Butterfly Metamorphosis Life Cycle",
+        svg: `
+          <svg viewBox="0 0 640 235" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Butterfly life cycle from egg to caterpillar to pupa to butterfly">
+            <defs>
+              <marker id="purpleArrow" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+                <path d="M0,0 L0,5 L6,2.5 z" fill="#7c3aed"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="640" height="235" rx="14" fill="#faf5ff"/>
+            <text x="320" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#5b21b6">Metamorphosis Stages of a Butterfly</text>
+
+            <!-- Stage 1: Egg -->
+            <rect x="24" y="52" width="126" height="150" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+            <ellipse cx="87" cy="112" rx="14" ry="19" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
+            <text x="87" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#1e293b">1. Egg</text>
+            <text x="87" y="180" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Laid on leaf</text>
+
+            <line x1="154" y1="127" x2="174" y2="127" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#purpleArrow)"/>
+
+            <!-- Stage 2: Caterpillar -->
+            <rect x="178" y="52" width="134" height="150" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+            <circle cx="215" cy="114" r="9" fill="#84cc16"/>
+            <circle cx="233" cy="114" r="9" fill="#65a30d"/>
+            <circle cx="251" cy="114" r="9" fill="#84cc16"/>
+            <circle cx="269" cy="114" r="9" fill="#65a30d"/>
+            <text x="245" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#1e293b">2. Caterpillar</text>
+            <text x="245" y="180" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">(Larva stage)</text>
+
+            <line x1="316" y1="127" x2="336" y2="127" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#purpleArrow)"/>
+
+            <!-- Stage 3: Pupa -->
+            <rect x="340" y="52" width="126" height="150" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+            <path d="M403 88 Q420 115 403 142 Q386 115 403 88 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+            <text x="403" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#1e293b">3. Pupa</text>
+            <text x="403" y="180" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Resting stage</text>
+
+            <line x1="470" y1="127" x2="490" y2="127" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#purpleArrow)"/>
+
+            <!-- Stage 4: Butterfly -->
+            <rect x="494" y="52" width="122" height="150" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+            <ellipse cx="536" cy="104" rx="16" ry="11" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/>
+            <ellipse cx="574" cy="104" rx="16" ry="11" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/>
+            <ellipse cx="539" cy="122" rx="12" ry="9" fill="#f97316" stroke="#c2410c" stroke-width="1.5"/>
+            <ellipse cx="571" cy="122" rx="12" ry="9" fill="#f97316" stroke="#c2410c" stroke-width="1.5"/>
+            <line x1="555" y1="90" x2="555" y2="134" stroke="#1e293b" stroke-width="3"/>
+            <text x="555" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#1e293b">4. Butterfly</text>
+            <text x="555" y="180" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Adult stage</text>
+          </svg>
+        `
+      },
+      26: {
+        caption: "Diagram 3.4 — Main Sections of the Human Brain",
+        svg: `
+          <svg viewBox="0 0 640 245" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Human brain showing folded cerebrum, cerebellum, and brain stem">
+            <rect x="0" y="0" width="640" height="245" rx="14" fill="#eef2ff"/>
+            <!-- Skull / Head outline -->
+            <path d="M115 125 C115 55, 175 28, 240 32 C305 36, 345 78, 338 135 C334 162, 312 175, 296 184 L292 222 L222 222 L218 184 C165 182, 115 168, 115 125 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+            <!-- Cerebrum (large folded upper region) -->
+            <path d="M135 116 C135 64, 182 44, 236 46 C288 48, 322 82, 316 124 C312 146, 280 154, 242 150 C195 146, 135 142, 135 116 Z" fill="#6366f1" stroke="#3730a3" stroke-width="2"/>
+            <path d="M162 76 Q185 62 204 78 Q224 62 246 78 Q268 62 288 80 M156 104 Q182 90 206 106 Q232 90 258 106 Q282 92 298 106" stroke="#c7d2fe" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Cerebellum -->
+            <ellipse cx="282" cy="158" rx="30" ry="18" fill="#a855f7" stroke="#6b21a8" stroke-width="2"/>
+            <!-- Brain Stem -->
+            <path d="M232 148 L254 148 L260 206 L236 206 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+
+            <!-- Labels -->
+            <rect x="372" y="36" width="244" height="54" rx="10" fill="#ffffff" stroke="#c7d2fe"/>
+            <text x="386" y="57" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#3730a3">Cerebrum (Largest &amp; Folded)</text>
+            <text x="386" y="75" font-family="Inter, sans-serif" font-size="11" fill="#334155">Memory, thinking, senses &amp; emotions</text>
+
+            <rect x="372" y="100" width="244" height="50" rx="10" fill="#ffffff" stroke="#e9d5ff"/>
+            <text x="386" y="121" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#6b21a8">Cerebellum</text>
+            <text x="386" y="138" font-family="Inter, sans-serif" font-size="11" fill="#334155">Movement and body balance</text>
+
+            <rect x="372" y="160" width="244" height="52" rx="10" fill="#ffffff" stroke="#fde68a"/>
+            <text x="386" y="181" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#b45309">Brain Stem</text>
+            <text x="386" y="199" font-family="Inter, sans-serif" font-size="11" fill="#334155">Heartbeat, breathing, sleep &amp; eating</text>
+          </svg>
+        `
+      },
+      29: {
+        caption: "Diagram 3.5 — Heart Pumping Blood to Lungs & Body",
+        svg: `
+          <svg viewBox="0 0 640 245" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Heart diagram showing blood pumped first to lungs for oxygen then around body">
+            <defs>
+              <marker id="redArr" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+                <path d="M0,0 L0,5 L6,2.5 z" fill="#dc2626"/>
+              </marker>
+              <marker id="blueArr" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+                <path d="M0,0 L0,5 L6,2.5 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="640" height="245" rx="14" fill="#fff1f2"/>
+
+            <!-- Lungs box -->
+            <rect x="44" y="42" width="150" height="64" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="119" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#0369a1">LUNGS</text>
+            <text x="119" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#0f172a">Blood picks up O₂</text>
+
+            <!-- Heart center -->
+            <path d="M270 105 C255 82, 222 86, 222 116 C222 146, 270 174, 270 174 C270 174, 318 146, 318 116 C318 86, 285 82, 270 105 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+            <text x="270" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#ffffff">HEART</text>
+
+            <!-- Body box -->
+            <rect x="44" y="142" width="150" height="64" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="119" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#991b1b">REST OF BODY</text>
+            <text x="119" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#0f172a">Gets oxygen &amp; blood</text>
+
+            <!-- Arrows -->
+            <path d="M236 96 L198 76" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#blueArr)"/>
+            <path d="M198 92 L232 110" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#redArr)"/>
+            <path d="M242 152 L198 168" stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#redArr)"/>
+
+            <!-- Explanation panel -->
+            <rect x="356" y="42" width="256" height="164" rx="12" fill="#ffffff" stroke="#fecdd3" stroke-width="2"/>
+            <text x="372" y="70" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#881337">Pumping Sequence</text>
+            <text x="372" y="96" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0369a1">1st → Lungs</text>
+            <text x="372" y="114" font-family="Inter, sans-serif" font-size="11" fill="#334155">Blood gets oxygen from the lungs</text>
+            <text x="372" y="140" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#be123c">2nd → Back to Heart &amp; Body</text>
+            <text x="372" y="158" font-family="Inter, sans-serif" font-size="11" fill="#334155">Oxygen-rich blood is pumped to</text>
+            <text x="372" y="174" font-family="Inter, sans-serif" font-size="11" fill="#334155">every part of the body</text>
+          </svg>
+        `
+      },
+      32: {
+        caption: "Diagram 3.6 — Human Digestive System Pathway",
+        svg: `
+          <svg viewBox="0 0 640 245" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Digestive system showing mouth, oesophagus, stomach, small intestine, and large intestine">
+            <rect x="0" y="0" width="640" height="245" rx="14" fill="#fff7ed"/>
+            <!-- Stylized body silhouette -->
+            <path d="M145 28 C178 28, 198 52, 194 82 L222 104 L212 224 L82 224 L74 104 L104 82 C102 52, 118 28, 145 28 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+            <!-- Oesophagus -->
+            <rect x="140" y="74" width="10" height="58" rx="4" fill="#fb923c"/>
+            <!-- Stomach -->
+            <path d="M146 124 C178 122, 188 148, 168 160 C150 168, 134 152, 146 124 Z" fill="#f87171" stroke="#b91c1c" stroke-width="2"/>
+            <!-- Small intestine (coiled) -->
+            <rect x="116" y="164" width="62" height="32" rx="10" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <!-- Large intestine frame -->
+            <rect x="106" y="156" width="82" height="48" rx="12" fill="none" stroke="#d97706" stroke-width="6"/>
+
+            <!-- Numbered Labels -->
+            <rect x="256" y="24" width="356" height="34" rx="8" fill="#ffffff" stroke="#fdba74"/>
+            <text x="270" y="46" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#9a3412">1. Mouth — Teeth &amp; tongue chew food into smaller bits</text>
+
+            <rect x="256" y="64" width="356" height="34" rx="8" fill="#ffffff" stroke="#fdba74"/>
+            <text x="270" y="86" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#9a3412">2. Oesophagus — Carries swallowed food to stomach</text>
+
+            <rect x="256" y="104" width="356" height="34" rx="8" fill="#ffffff" stroke="#fdba74"/>
+            <text x="270" y="126" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#9a3412">3. Stomach — Breaks food down into smaller pieces</text>
+
+            <rect x="256" y="144" width="356" height="34" rx="8" fill="#ffffff" stroke="#fdba74"/>
+            <text x="270" y="166" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#9a3412">4. Small Intestine — Digested food enters the blood</text>
+
+            <rect x="256" y="184" width="356" height="34" rx="8" fill="#ffffff" stroke="#fdba74"/>
+            <text x="270" y="206" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#9a3412">5. Large Intestine — Unused food leaves as waste</text>
+          </svg>
+        `
+      },
+      34: {
+        caption: "Diagram 3.7 — Ribcage & Lungs Breathing Mechanics",
+        svg: `
+          <svg viewBox="0 0 640 235" class="w-full max-w-2xl h-auto rounded-xl" role="img" aria-label="Inhaling expands ribcage and lungs versus exhaling contracting ribcage and lungs">
+            <rect x="0" y="0" width="640" height="235" rx="14" fill="#ecfeff"/>
+            <!-- Inhale -->
+            <rect x="24" y="20" width="284" height="195" rx="12" fill="#ffffff" stroke="#06b6d4" stroke-width="2"/>
+            <text x="166" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#0e7490">INHALE (Breathe In)</text>
+            <!-- Expanded lungs -->
+            <ellipse cx="136" cy="112" rx="28" ry="38" fill="#67e8f9" stroke="#0891b2" stroke-width="2"/>
+            <ellipse cx="196" cy="112" rx="28" ry="38" fill="#67e8f9" stroke="#0891b2" stroke-width="2"/>
+            <!-- Expanded ribs -->
+            <path d="M104 86 Q166 72 228 86 M100 108 Q166 94 232 108 M104 130 Q166 116 228 130" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <text x="166" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0f766e">Ribcage EXPANDS • Lungs EXPAND</text>
+            <text x="166" y="195" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">Takes in oxygen (O₂) from air</text>
+
+            <!-- Exhale -->
+            <rect x="332" y="20" width="284" height="195" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+            <text x="474" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#334155">EXHALE (Breathe Out)</text>
+            <!-- Contracted lungs -->
+            <ellipse cx="452" cy="112" rx="19" ry="28" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <ellipse cx="496" cy="112" rx="19" ry="28" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <!-- Contracted ribs -->
+            <path d="M428 90 Q474 80 520 90 M428 110 Q474 100 520 110 M432 130 Q474 120 516 130" stroke="#475569" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <text x="474" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#475569">Ribcage CONTRACTS • Lungs CONTRACT</text>
+            <text x="474" y="195" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">Releases carbon dioxide (CO₂) out</text>
+          </svg>
+        `
+      }
+    };
+
+    /**
+     * Comprehensive 35-Question Bank covering Topic 2 (Plants) and Topic 3 (Humans & Other Animals)
+     * Aligned with Cambridge Primary Science Stage/Grade 3 Student's Book & Workbook.
+     */
+    const RAW_QUESTIONS = [
+      // ================= TOPIC 2: PLANTS (16 Questions) =================
+      // 2.1 Parts of plants (3 questions)
+      {
+        id: 1,
+        topic: "Topic 2",
+        subtopic: "2.1 Parts of plants",
+        question: "Which part of a flowering plant holds it firmly in the soil and absorbs water?",
+        options: ["Roots", "Flower", "Leaf", "Stem"],
+        answer: "Roots",
+        explanation: "Roots grow below ground to anchor the plant in the soil and absorb water and minerals."
+      },
+      {
+        id: 2,
+        topic: "Topic 2",
+        subtopic: "2.1 Parts of plants",
+        question: "What are the two main roles of a plant's stem?",
+        options: [
+          "To hold the plant up and transport water from the roots to the leaves",
+          "To make seeds and attract bees with bright petals",
+          "To absorb minerals directly from the soil and store food underground",
+          "To use sunlight and carbon dioxide to produce food"
+        ],
+        answer: "To hold the plant up and transport water from the roots to the leaves",
+        explanation: "The stem supports the plant upright so leaves reach sunlight and joins the roots to the leaves and flowers to carry water."
+      },
+      {
+        id: 3,
+        topic: "Topic 2",
+        subtopic: "2.1 Parts of plants",
+        question: "When examining a leaf closely, what are the thin lines running across the leaf blade that carry water called?",
+        options: ["Veins", "Petals", "Leaf stalks", "Taproots"],
+        answer: "Veins",
+        explanation: "A leaf consists of the main leaf blade, the leaf stalk attaching it to the stem, and veins that transport water through the leaf."
+      },
+
+      // 2.2 Plants need water (3 questions)
+      {
+        id: 4,
+        topic: "Topic 2",
+        subtopic: "2.2 Plants need water",
+        question: "In which correct order does water travel through a plant after you water the soil?",
+        options: [
+          "Roots → Stem → Leaves",
+          "Leaves → Stem → Roots",
+          "Stem → Roots → Flower",
+          "Flower → Leaves → Roots"
+        ],
+        answer: "Roots → Stem → Leaves",
+        explanation: "Roots absorb water from the soil first, then the stem transports it upward to the leaves and flowers."
+      },
+      {
+        id: 5,
+        topic: "Topic 2",
+        subtopic: "2.2 Plants need water",
+        question: "A student tests how much water plants need using three identical potted plants: Plant 1 gets no water, Plant 2 is watered once a week, and Plant 3 is watered three times a week. What makes this a fair test?",
+        options: [
+          "Using the same type of plant, soil, pot size, and sunlight while only changing the amount of water",
+          "Putting Plant 1 in a dark cupboard and Plant 3 on a sunny windowsill",
+          "Giving fertiliser only to Plant 3 and none to Plants 1 and 2",
+          "Using three completely different species of plants"
+        ],
+        answer: "Using the same type of plant, soil, pot size, and sunlight while only changing the amount of water",
+        explanation: "In a fair test, only one variable is changed (amount of water), while all other conditions stay the same."
+      },
+      {
+        id: 6,
+        topic: "Topic 2",
+        subtopic: "2.2 Plants need water",
+        question: "Why does a large tree need a deep taproot compared to a small cabbage plant with shallow roots?",
+        options: [
+          "To anchor the heavy tree deeply in the ground so strong winds do not blow it over and to reach deep water",
+          "Because trees do not need water from the soil",
+          "So the tree can grow flowers underground",
+          "Because shallow roots produce sunlight for the tree"
+        ],
+        answer: "To anchor the heavy tree deeply in the ground so strong winds do not blow it over and to reach deep water",
+        explanation: "A deep taproot provides strong anchorage against wind and gathers water from deeper soil layers."
+      },
+
+      // 2.3 Plants need sunlight (3 questions)
+      {
+        id: 7,
+        topic: "Topic 2",
+        subtopic: "2.3 Plants need sunlight",
+        question: "What makes plants special compared to humans and other animals?",
+        options: [
+          "Plants can make their own food using sunlight, water, minerals, and carbon dioxide",
+          "Plants do not need water or energy to stay alive",
+          "Plants eat insects and small animals for all their energy",
+          "Plants can survive forever without any light"
+        ],
+        answer: "Plants can make their own food using sunlight, water, minerals, and carbon dioxide",
+        explanation: "Animals must find and eat food, whereas green plants make their own food in their leaves using sunlight."
+      },
+      {
+        id: 8,
+        topic: "Topic 2",
+        subtopic: "2.3 Plants need sunlight",
+        question: "Which gas from the air do plants use together with sunlight, water, and minerals to make food?",
+        options: ["Carbon dioxide", "Oxygen", "Nitrogen", "Helium"],
+        answer: "Carbon dioxide",
+        explanation: "Plants take in carbon dioxide from the air and combine it with water and minerals using sunlight energy to make food."
+      },
+      {
+        id: 9,
+        topic: "Topic 2",
+        subtopic: "2.3 Plants need sunlight",
+        question: "If you keep a healthy green plant inside a dark cupboard for one week while watering it, what will happen to it?",
+        options: [
+          "Its leaves will turn pale yellow and its stem will grow thin and weak",
+          "Its leaves will become darker green and thicker than a plant by the window",
+          "It will produce many flowers and fruits faster",
+          "Nothing will change because plants only need water"
+        ],
+        answer: "Its leaves will turn pale yellow and its stem will grow thin and weak",
+        explanation: "Without sunlight, the plant cannot make food properly, causing pale/yellow leaves and a weak, stretched stem."
+      },
+
+      // 2.4 Plants need warmth (2 questions)
+      {
+        id: 10,
+        topic: "Topic 2",
+        subtopic: "2.4 Plants need warmth",
+        question: "In an experiment, Bean A is placed on wet cotton wool on a sunny warm windowsill, and Bean B is placed on wet cotton wool inside a cold fridge. What happens after a few days?",
+        options: [
+          "Bean A germinates and grows well, while Bean B does not germinate because it is too cold",
+          "Bean B grows faster because seeds prefer freezing temperatures",
+          "Both Bean A and Bean B germinate at the exact same speed",
+          "Neither seed germinates because cotton wool has no soil"
+        ],
+        answer: "Bean A germinates and grows well, while Bean B does not germinate because it is too cold",
+        explanation: "Seeds need warmth (suitable temperature) as well as water to germinate and begin growing."
+      },
+      {
+        id: 11,
+        topic: "Topic 2",
+        subtopic: "2.4 Plants need warmth",
+        question: "What does it mean when a seed 'germinates'?",
+        options: [
+          "The seed begins to sprout and grow into a new plant",
+          "The seed dries up and dies in the cold",
+          "A bee carries pollen from one flower to another",
+          "The plant drops all its leaves in winter"
+        ],
+        answer: "The seed begins to sprout and grow into a new plant",
+        explanation: "Germination is the stage when a seed absorbs water in warm conditions and starts to sprout."
+      },
+
+      // 2.5 Healthy plants (2 questions)
+      {
+        id: 12,
+        topic: "Topic 2",
+        subtopic: "2.5 Healthy plants",
+        question: "How does adding fertiliser to poor soil help crops grow better?",
+        options: [
+          "It increases the amount of minerals in the soil and improves soil quality",
+          "It replaces the need for sunlight and water completely",
+          "It turns desert sand into solid rock",
+          "It prevents bees from visiting the flowers"
+        ],
+        answer: "It increases the amount of minerals in the soil and improves soil quality",
+        explanation: "Fertilisers supply extra minerals (nutrients) to poor soil so plants grow bigger, stronger, and healthier."
+      },
+      {
+        id: 13,
+        topic: "Topic 2",
+        subtopic: "2.5 Healthy plants",
+        question: "What does the word 'irrigate' mean in farming, and what is one problem with irrigating desert land?",
+        options: [
+          "Watering land on purpose using technology; it can be expensive and disturb natural desert habitats",
+          "Waiting for natural rainstorms; it makes the soil too cold for seeds",
+          "Spraying pesticides on leaves; it turns honey into nectar",
+          "Planting seeds in a fridge; it stops roots from absorbing minerals"
+        ],
+        answer: "Watering land on purpose using technology; it can be expensive and disturb natural desert habitats",
+        explanation: "Irrigation supplies water artificially to dry land so crops can grow, though it requires high cost/water and alters desert ecosystems."
+      },
+
+      // 2.6 Bees need flowering plants (3 questions)
+      {
+        id: 14,
+        topic: "Topic 2",
+        subtopic: "2.6 Bees need flowering plants",
+        question: "Put these steps of bee pollination in the correct order:\n1. Bees visit the plant to drink nectar.\n2. The plant grows colourful, sweet-smelling flowers full of nectar.\n3. The bee picks up pollen on its hairy legs.\n4. The bee lands on another plant and some pollen falls off.\n5. The plant uses the new pollen to make seeds.",
+        options: [
+          "2 → 1 → 3 → 4 → 5",
+          "1 → 2 → 4 → 3 → 5",
+          "2 → 3 → 1 → 5 → 4",
+          "5 → 4 → 3 → 1 → 2"
+        ],
+        answer: "2 → 1 → 3 → 4 → 5",
+        explanation: "First, flowers attract bees with colour and scent (2); bees visit for nectar (1), pick up pollen (3), transfer it to another flower (4), enabling seed production (5)."
+      },
+      {
+        id: 15,
+        topic: "Topic 2",
+        subtopic: "2.6 Bees need flowering plants",
+        question: "How do honeybees make honey inside their hives?",
+        options: [
+          "They mix collected nectar with a substance in their mouths and store it in the hive for a few days",
+          "They crush colourful flower petals with their six legs",
+          "They mix soil minerals with rainwater",
+          "They collect pollen and freeze it overnight"
+        ],
+        answer: "They mix collected nectar with a substance in their mouths and store it in the hive for a few days",
+        explanation: "Bees drink nectar, mix it with enzymes in their mouths, and store it in honeycomb cells where it turns into honey."
+      },
+      {
+        id: 16,
+        topic: "Topic 2",
+        subtopic: "2.6 Bees need flowering plants",
+        question: "Which human actions are causing honeybee populations to decline around the world?",
+        options: [
+          "Using pesticides on crops, destroying habitats, and causing climate change",
+          "Planting more wildflowers and building wooden beehives",
+          "Watering garden plants with clean rainwater",
+          "Harvesting small amounts of honey from hives"
+        ],
+        answer: "Using pesticides on crops, destroying habitats, and causing climate change",
+        explanation: "Pesticides, habitat loss, and climate change are the three main threats reducing bee populations worldwide."
+      },
+
+      // ================= TOPIC 3: HUMANS AND OTHER ANIMALS (19 Questions) =================
+      // 3.1 Models and representations (2 questions)
+      {
+        id: 17,
+        topic: "Topic 3",
+        subtopic: "3.1 Models and representations",
+        question: "Why is a three-dimensional (3D) model of the human head and brain that can be taken apart helpful in science?",
+        options: [
+          "It lets us see the real shape of the brain from all angles, both inside and outside",
+          "It is flat like a drawing on paper so it fits inside a book",
+          "It pumps real blood around a classroom",
+          "It shows how fast a person runs during exercise"
+        ],
+        answer: "It lets us see the real shape of the brain from all angles, both inside and outside",
+        explanation: "3D models show depth, real shape, and internal structures from every angle, unlike flat 2D diagrams."
+      },
+      {
+        id: 18,
+        topic: "Topic 3",
+        subtopic: "3.1 Models and representations",
+        question: "A textbook drawing of the human heart is an example of which type of scientific model?",
+        options: [
+          "A two-dimensional (2D) model that is larger than some tiny structures or enlarged for clarity",
+          "A living three-dimensional (3D) organ",
+          "A life-size clay sculpture",
+          "A timeline of human growth"
+        ],
+        answer: "A two-dimensional (2D) model that is larger than some tiny structures or enlarged for clarity",
+        explanation: "Pictures, drawings, and diagrams on flat pages are two-dimensional (2D) models."
+      },
+
+      // 3.2 Classifying animals (4 questions)
+      {
+        id: 19,
+        topic: "Topic 3",
+        subtopic: "3.2 Classifying animals",
+        question: "Which of the following lists all SIX main animal groups used by scientists to classify animals?",
+        options: [
+          "Mammals, reptiles, insects, birds, amphibians, and fish",
+          "Mammals, spiders, worms, birds, sharks, and lizards",
+          "Vertebrates, plants, fungi, insects, birds, and fish",
+          "Mammals, reptiles, crustaceans, birds, frogs, and whales"
+        ],
+        answer: "Mammals, reptiles, insects, birds, amphibians, and fish",
+        explanation: "Scientists group animals by shared features into mammals, reptiles, insects, birds, amphibians, and fish."
+      },
+      {
+        id: 20,
+        topic: "Topic 3",
+        subtopic: "3.2 Classifying animals",
+        question: "Which three features are shared by ALL insects?",
+        options: [
+          "Six legs, antennae on their heads, and a hard outer shell",
+          "Eight legs, soft skin, and gills for breathing underwater",
+          "Feathers, a beak, and warm blood",
+          "Fur or hair, warm blood, and feeding young with milk"
+        ],
+        answer: "Six legs, antennae on their heads, and a hard outer shell",
+        explanation: "Insects are the largest group of animals on Earth and always have six legs, antennae, and a hard exoskeleton."
+      },
+      {
+        id: 21,
+        topic: "Topic 3",
+        subtopic: "3.2 Classifying animals",
+        question: "Why is a spider NOT classified as an insect?",
+        options: [
+          "A spider has eight legs and no antennae, whereas insects have six legs and antennae",
+          "A spider has feathers and lays hard-shelled eggs",
+          "A spider has gills and lives only in water",
+          "A spider is warm-blooded and feeds its young milk"
+        ],
+        answer: "A spider has eight legs and no antennae, whereas insects have six legs and antennae",
+        explanation: "Insects strictly have six legs and antennae; spiders have eight legs (they are arachnids)."
+      },
+      {
+        id: 22,
+        topic: "Topic 3",
+        subtopic: "3.2 Classifying animals",
+        question: "Even though a duck-billed platypus lays eggs, why do scientists classify it as a mammal?",
+        options: [
+          "It has fur, is warm-blooded, and feeds its young with milk",
+          "It has dry scales and is cold-blooded",
+          "It breathes through gills and has fins instead of legs",
+          "It has six legs and a hard outer shell"
+        ],
+        answer: "It has fur, is warm-blooded, and feeds its young with milk",
+        explanation: "The duck-billed platypus is a rare egg-laying mammal because it has fur, is warm-blooded, and produces milk for its young."
+      },
+
+      // 3.3 Growing and changing (3 questions)
+      {
+        id: 23,
+        topic: "Topic 3",
+        subtopic: "3.3 Growing and changing",
+        question: "What is the correct sequence of stages in a butterfly's life cycle?",
+        options: [
+          "Egg → Caterpillar (larva) → Pupa → Butterfly",
+          "Egg → Tadpole → Froglet → Butterfly",
+          "Egg → Chick → Pullet → Butterfly",
+          "Pupa → Egg → Caterpillar → Butterfly"
+        ],
+        answer: "Egg → Caterpillar (larva) → Pupa → Butterfly",
+        explanation: "Butterflies undergo metamorphosis through four stages: egg, caterpillar (larva), pupa, and adult butterfly."
+      },
+      {
+        id: 24,
+        topic: "Topic 3",
+        subtopic: "3.3 Growing and changing",
+        question: "How do frogs change as they grow from young to adult?",
+        options: [
+          "They hatch as tadpoles with gills, grow back legs then front legs, absorb their tail, and breathe with lungs on land",
+          "They are born live looking exactly like tiny adult frogs",
+          "They form a hard pupa shell on a tree branch before growing wings",
+          "They hatch with feathers and a beak before losing them"
+        ],
+        answer: "They hatch as tadpoles with gills, grow back legs then front legs, absorb their tail, and breathe with lungs on land",
+        explanation: "Frogs change appearance dramatically: egg → tadpole (with gills) → tadpole with legs → froglet (shrinking tail) → adult frog."
+      },
+      {
+        id: 25,
+        topic: "Topic 3",
+        subtopic: "3.3 Growing and changing",
+        question: "How does a chicken's life cycle differ from a butterfly's life cycle?",
+        options: [
+          "A chick hatches looking similar to an adult chicken and grows bigger without a larva or pupa stage",
+          "A chicken does not lay eggs",
+          "A chick lives underwater with gills before growing feathers",
+          "A chicken turns into a pupa before becoming a pullet"
+        ],
+        answer: "A chick hatches looking similar to an adult chicken and grows bigger without a larva or pupa stage",
+        explanation: "Chickens lay eggs (egg → chick → pullet → chicken), and their young already resemble the adult without metamorphosis."
+      },
+
+      // 3.4 Your brain (3 questions)
+      {
+        id: 26,
+        topic: "Topic 3",
+        subtopic: "3.4 Your brain",
+        question: "Which is the largest part of the human brain, responsible for memory, thinking, senses, and emotions?",
+        options: ["Cerebrum", "Cerebellum", "Brain stem", "Ribcage"],
+        answer: "Cerebrum",
+        explanation: "The cerebrum is the largest, folded part of the brain where memories are stored and thinking takes place."
+      },
+      {
+        id: 27,
+        topic: "Topic 3",
+        subtopic: "3.4 Your brain",
+        question: "Why does the surface of the cerebrum have many folds?",
+        options: [
+          "To give it a larger surface area so it can store lots of information and work things out",
+          "To pump blood to the lungs faster",
+          "To help the skull expand when we breathe in",
+          "To digest chewed food into smaller pieces"
+        ],
+        answer: "To give it a larger surface area so it can store lots of information and work things out",
+        explanation: "Folding increases the surface area inside the skull, allowing the cerebrum to store much more information."
+      },
+      {
+        id: 28,
+        topic: "Topic 3",
+        subtopic: "3.4 Your brain",
+        question: "Which part of the brain controls automatic life functions such as heart rate, breathing, sleeping, and eating?",
+        options: ["Brain stem", "Cerebellum", "Cerebrum", "Oesophagus"],
+        answer: "Brain stem",
+        explanation: "The brain stem controls vital automatic functions (heart rate, breathing, sleeping, eating), while the cerebellum controls balance and movement."
+      },
+
+      // 3.5 Your heart (3 questions)
+      {
+        id: 29,
+        topic: "Topic 3",
+        subtopic: "3.5 Your heart",
+        question: "Where does the heart pump blood FIRST before sending it around the rest of the body?",
+        options: [
+          "To the lungs to pick up oxygen",
+          "To the stomach to digest food",
+          "To the large intestine to remove waste",
+          "To the fingernails and hair"
+        ],
+        answer: "To the lungs to pick up oxygen",
+        explanation: "The heart pumps oxygen-poor blood first to the lungs to collect oxygen, back to the heart, and then out to the head and body."
+      },
+      {
+        id: 30,
+        topic: "Topic 3",
+        subtopic: "3.5 Your heart",
+        question: "Why does your pulse rate increase when you exercise?",
+        options: [
+          "Your muscles need more oxygen and energy for moving, so the heart pumps blood faster",
+          "Your heart gets tired and beats irregularly",
+          "Your lungs stop taking in oxygen while you run",
+          "Your brain stem turns off during physical activity"
+        ],
+        answer: "Your muscles need more oxygen and energy for moving, so the heart pumps blood faster",
+        explanation: "Active muscles demand more oxygen, causing the heart to beat faster and increasing your pulse rate (beats per minute)."
+      },
+      {
+        id: 31,
+        topic: "Topic 3",
+        subtopic: "3.5 Your heart",
+        question: "During a heartbeat investigation, a resting student's heart beats 18 times in 15 seconds. What is their resting heart rate in beats per minute (bpm)?",
+        options: ["72 bpm", "54 bpm", "90 bpm", "108 bpm"],
+        answer: "72 bpm",
+        explanation: "There are four 15-second intervals in 1 minute (60 seconds), so multiply 18 beats × 4 = 72 bpm."
+      },
+
+      // 3.6 Your stomach and intestines (2 questions)
+      {
+        id: 32,
+        topic: "Topic 3",
+        subtopic: "3.6 Your stomach and intestines",
+        question: "What is the correct order of organs that food passes through in the human digestive system?",
+        options: [
+          "Mouth → Oesophagus → Stomach → Small intestine → Large intestine",
+          "Mouth → Stomach → Oesophagus → Large intestine → Small intestine",
+          "Oesophagus → Mouth → Small intestine → Stomach → Large intestine",
+          "Mouth → Lungs → Stomach → Small intestine → Heart"
+        ],
+        answer: "Mouth → Oesophagus → Stomach → Small intestine → Large intestine",
+        explanation: "Food is chewed in the mouth, swallowed down the oesophagus to the stomach, broken down further in the small intestine, and waste exits via the large intestine."
+      },
+      {
+        id: 33,
+        topic: "Topic 3",
+        subtopic: "3.6 Your stomach and intestines",
+        question: "What is the main function of the small intestine?",
+        options: [
+          "To break food down into tiny pieces small enough to pass into the blood and travel around the body",
+          "To chew food using teeth and tongue",
+          "To store unwanted solid waste before it leaves the body",
+          "To exchange oxygen and carbon dioxide gases"
+        ],
+        answer: "To break food down into tiny pieces small enough to pass into the blood and travel around the body",
+        explanation: "In the small intestine, digested food nutrients become small enough to be absorbed into the bloodstream."
+      },
+
+      // 3.7 Your lungs (2 questions)
+      {
+        id: 34,
+        topic: "Topic 3",
+        subtopic: "3.7 Your lungs",
+        question: "What happens to your ribcage and lungs when you breathe in (inhale)?",
+        options: [
+          "Muscles pull the ribcage outward so it expands, and the lungs expand to take in oxygen",
+          "The ribcage contracts inward and the lungs squeeze out carbon dioxide",
+          "The lungs fill up with blood from the stomach",
+          "The ribcage stays completely still while the lungs shrink"
+        ],
+        answer: "Muscles pull the ribcage outward so it expands, and the lungs expand to take in oxygen",
+        explanation: "When inhaling, muscles between and below the ribs expand the ribcage, giving the delicate lungs room to expand and draw in oxygen."
+      },
+      {
+        id: 35,
+        topic: "Topic 3",
+        subtopic: "3.7 Your lungs",
+        question: "Which gas do our lungs take IN when we inhale, and which waste gas do they release OUT when we exhale?",
+        options: [
+          "Take in oxygen (O₂); release carbon dioxide (CO₂)",
+          "Take in carbon dioxide (CO₂); release oxygen (O₂)",
+          "Take in nitrogen; release oxygen (O₂)",
+          "Take in water vapour; release minerals"
+        ],
+        answer: "Take in oxygen (O₂); release carbon dioxide (CO₂)",
+        explanation: "Breathing brings oxygen (O₂) into the body for energy and removes carbon dioxide (CO₂) waste."
+      }
+    ];
+
+    // ================= STATE MANAGEMENT =================
+    let questions = [];
+    let activeFilter = "ALL";
+    let filteredIndices = [];
+    let currentFilteredPos = 0;
+    let isExamSubmitted = false;
+
+    // Fisher-Yates unbiased shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Initialize or reset exam with shuffled questions & shuffled options (no timer)
+    function initExam() {
+      isExamSubmitted = false;
+      activeFilter = "ALL";
+      currentFilteredPos = 0;
+
+      // Deep-clone and randomize both question order and option order
+      questions = shuffleArray(RAW_QUESTIONS).map((q) => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.options),
+        userAnswer: null, // null until locked
+        isCorrect: null
+      }));
+
+      // Reset UI views
+      document.getElementById("reportSection").classList.add("hidden");
+      document.getElementById("examWorkspace").classList.remove("hidden");
+      document.getElementById("finishExamBtn").textContent = "Finish Exam";
+      document.getElementById("finishExamBtn").classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+      document.getElementById("finishExamBtn").classList.add("bg-slate-900", "hover:bg-slate-800");
+
+      updateFilterButtonsUI();
+      applyFilter("ALL");
+      updateStatsHeader();
+    }
+
+    // ================= FILTERING & NAVIGATION =================
+    function applyFilter(filterValue) {
+      activeFilter = filterValue;
+      filteredIndices = questions
+        .map((q, idx) => (filterValue === "ALL" || q.topic === filterValue ? idx : -1))
+        .filter((idx) => idx !== -1);
+
+      currentFilteredPos = 0;
+      updateFilterButtonsUI();
+      renderPalette();
+      renderCurrentQuestion();
+    }
+
+    function updateFilterButtonsUI() {
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-filter") === activeFilter;
+        if (isSelected) {
+          btn.className = "filter-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-xs cursor-pointer transition";
+        } else {
+          btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition";
+        }
+      });
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById("questionPalette");
+      palette.innerHTML = "";
+
+      filteredIndices.forEach((qIdx, pos) => {
+        const q = questions[qIdx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = pos + 1;
+        btn.title = `${q.subtopic}`;
+
+        let baseClasses = "w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center cursor-pointer transition border ";
+        if (pos === currentFilteredPos) {
+          baseClasses += "ring-2 ring-offset-1 ring-slate-900 ";
+        }
+
+        if (q.userAnswer === null) {
+          baseClasses += "bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200";
+        } else if (q.isCorrect) {
+          baseClasses += "bg-emerald-500 border-emerald-600 text-white";
+        } else {
+          baseClasses += "bg-rose-500 border-rose-600 text-white";
+        }
+
+        btn.className = baseClasses;
+        btn.addEventListener("click", () => {
+          currentFilteredPos = pos;
+          renderPalette();
+          renderCurrentQuestion();
+        });
+        palette.appendChild(btn);
+      });
+    }
+
+    // ================= RENDER ACTIVE QUESTION =================
+    function renderCurrentQuestion() {
+      const qIdx = filteredIndices[currentFilteredPos];
+      const q = questions[qIdx];
+      const isLocked = q.userAnswer !== null || isExamSubmitted;
+
+      // Header pills
+      document.getElementById("currentIndexLabel").textContent = currentFilteredPos + 1;
+      document.getElementById("filteredTotalLabel").textContent = filteredIndices.length;
+      document.getElementById("qNumberPill").textContent = `Q${currentFilteredPos + 1} / ${filteredIndices.length}`;
+
+      const topicBadge = document.getElementById("topicBadge");
+      topicBadge.textContent = `${q.topic} • ${q.subtopic}`;
+      if (q.topic === "Topic 2") {
+        topicBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        topicBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200";
+      }
+
+      const lockStatusBadge = document.getElementById("lockStatusBadge");
+      if (q.userAnswer !== null) {
+        lockStatusBadge.textContent = "Answer Locked";
+        lockStatusBadge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-white";
+      } else if (isExamSubmitted) {
+        lockStatusBadge.textContent = "Exam Ended (Unanswered)";
+        lockStatusBadge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
+      } else {
+        lockStatusBadge.textContent = "Unlocked — Select an answer";
+        lockStatusBadge.className = "px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600";
+      }
+
+      // Question text (preserve line breaks for multi-step items)
+      const qTextEl = document.getElementById("questionText");
+      qTextEl.innerHTML = q.question.replace(/\n/g, "<br/>");
+
+      // Render HD Inline Scientific Diagram if available for this question
+      const diagramContainer = document.getElementById("diagramContainer");
+      const diagramViewport = document.getElementById("diagramViewport");
+      const diagramCaption = document.getElementById("diagramCaption");
+      const diagramData = QUESTION_DIAGRAMS[q.id];
+
+      if (diagramData) {
+        diagramCaption.textContent = diagramData.caption;
+        diagramViewport.innerHTML = diagramData.svg;
+        diagramContainer.classList.remove("hidden");
+      } else {
+        diagramViewport.innerHTML = "";
+        diagramContainer.classList.add("hidden");
+      }
+
+      // Render Multiple-Choice Options
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      q.shuffledOptions.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+
+        let cardClass = "option-btn w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3.5 ";
+        let badgeClass = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ";
+
+        if (!isLocked) {
+          cardClass += "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 cursor-pointer text-slate-800";
+          badgeClass += "bg-slate-100 text-slate-700";
+        } else {
+          // Locked state: highlight correct option green, wrong selected option red
+          const isThisCorrect = optText === q.answer;
+          const isThisUserChoice = optText === q.userAnswer;
+
+          if (isThisCorrect) {
+            cardClass += "border-emerald-500 bg-emerald-50 text-emerald-950 cursor-default";
+            badgeClass += "bg-emerald-600 text-white";
+          } else if (isThisUserChoice && !isThisCorrect) {
+            cardClass += "border-rose-500 bg-rose-50 text-rose-950 cursor-default";
+            badgeClass += "bg-rose-600 text-white";
+          } else {
+            cardClass += "border-slate-100 bg-slate-50/70 text-slate-400 cursor-default";
+            badgeClass += "bg-slate-200/70 text-slate-400";
+          }
+        }
+
+        btn.className = cardClass;
+        btn.innerHTML = `
+          <span class="${badgeClass}">${letters[i]}</span>
+          <span class="font-medium text-sm sm:text-base leading-snug flex-1">${optText}</span>
+          ${
+            isLocked && optText === q.answer
+              ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Correct</span>'
+              : ""
+          }
+          ${
+            isLocked && optText === q.userAnswer && optText !== q.answer
+              ? '<span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md shrink-0">Your Choice</span>'
+              : ""
+          }
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener("click", () => handleSelectOption(qIdx, optText));
+        }
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Render Feedback & Explanation if answered or exam submitted
+      const feedbackBox = document.getElementById("feedbackBox");
+      const feedbackIcon = document.getElementById("feedbackIcon");
+      const feedbackHeading = document.getElementById("feedbackHeading");
+      const feedbackExplanation = document.getElementById("feedbackExplanation");
+
+      if (q.userAnswer !== null || isExamSubmitted) {
+        feedbackBox.classList.remove("hidden");
+        if (q.isCorrect) {
+          feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50/80 text-sm leading-relaxed animate-fade-in";
+          feedbackIcon.className = "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-white bg-emerald-600";
+          feedbackIcon.textContent = "✓";
+          feedbackHeading.className = "font-bold text-base text-emerald-900";
+          feedbackHeading.textContent = "Correct! Well done.";
+        } else if (q.userAnswer !== null) {
+          feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border border-rose-200 bg-rose-50/80 text-sm leading-relaxed animate-fade-in";
+          feedbackIcon.className = "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-white bg-rose-600";
+          feedbackIcon.textContent = "✕";
+          feedbackHeading.className = "font-bold text-base text-rose-900";
+          feedbackHeading.textContent = `Incorrect — Correct Answer: ${q.answer}`;
+        } else {
+          feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border border-amber-200 bg-amber-50/80 text-sm leading-relaxed animate-fade-in";
+          feedbackIcon.className = "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-white bg-amber-600";
+          feedbackIcon.textContent = "!";
+          feedbackHeading.className = "font-bold text-base text-amber-900";
+          feedbackHeading.textContent = `Unanswered — Correct Answer: ${q.answer}`;
+        }
+        feedbackExplanation.textContent = q.explanation;
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+
+      // Prev / Next buttons state
+      document.getElementById("prevBtn").disabled = currentFilteredPos === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (currentFilteredPos === filteredIndices.length - 1) {
+        nextBtn.innerHTML = isExamSubmitted
+          ? 'View Score Report <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+          : 'Finish &amp; See Report <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+      } else {
+        nextBtn.innerHTML = 'Next Question <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+      }
+    }
+
+    // ================= ANSWER LOCKING & STATS =================
+    function handleSelectOption(qIdx, chosenOption) {
+      const q = questions[qIdx];
+      // Strict lock: ignore if already answered or exam ended
+      if (q.userAnswer !== null || isExamSubmitted) return;
+
+      q.userAnswer = chosenOption;
+      q.isCorrect = chosenOption === q.answer;
+
+      updateStatsHeader();
+      renderPalette();
+      renderCurrentQuestion();
+    }
+
+    function updateStatsHeader() {
+      const answeredCount = questions.filter((q) => q.userAnswer !== null).length;
+      const correctCount = questions.filter((q) => q.isCorrect === true).length;
+      const pct = Math.round((answeredCount / questions.length) * 100);
+
+      document.getElementById("headerScore").textContent = correctCount;
+      document.getElementById("headerAnswered").textContent = answeredCount;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    // ================= EXAM SUBMISSION & SCORE REPORT =================
+    function requestFinishExam() {
+      if (isExamSubmitted) {
+        showScoreReport("Examination Completed");
+        return;
+      }
+
+      const unanswered = questions.filter((q) => q.userAnswer === null).length;
+      if (unanswered > 0) {
+        document.getElementById("confirmModalText").textContent =
+          `You have answered ${questions.length - unanswered} of ${questions.length} questions (${unanswered} unanswered). Once submitted, all remaining questions will be locked. Are you sure you want to submit now?`;
+        document.getElementById("confirmModal").classList.remove("hidden");
+      } else {
+        submitExam("All 35 Questions Completed");
+      }
+    }
+
+    function submitExam(reasonText) {
+      isExamSubmitted = true;
+      document.getElementById("confirmModal").classList.add("hidden");
+
+      const finishBtn = document.getElementById("finishExamBtn");
+      finishBtn.textContent = "Score Report";
+      finishBtn.classList.remove("bg-slate-900", "hover:bg-slate-800");
+      finishBtn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+
+      showScoreReport(reasonText);
+    }
+
+    function showScoreReport(reasonText) {
+      document.getElementById("examWorkspace").classList.add("hidden");
+      const reportSection = document.getElementById("reportSection");
+      reportSection.classList.remove("hidden");
+
+      const total = questions.length;
+      const correct = questions.filter((q) => q.isCorrect === true).length;
+      const wrong = questions.filter((q) => q.userAnswer !== null && q.isCorrect === false).length;
+      const unanswered = questions.filter((q) => q.userAnswer === null).length;
+      const percentage = Math.round((correct / total) * 100);
+
+      document.getElementById("reportEndReason").textContent = reasonText;
+      document.getElementById("finalPercentage").textContent = `${percentage}%`;
+      document.getElementById("reportCorrectCount").textContent = `${correct} / ${total}`;
+      document.getElementById("reportWrongCount").textContent = wrong;
+      document.getElementById("reportUnansweredCount").textContent = unanswered;
+
+      let gradeText = "Keep Practising";
+      if (percentage >= 90) gradeText = "Outstanding Mastery (A*)";
+      else if (percentage >= 80) gradeText = "Excellent Work (A)";
+      else if (percentage >= 70) gradeText = "Good Understanding (B)";
+      else if (percentage >= 60) gradeText = "Satisfactory Pass (C)";
+      document.getElementById("finalGradeBadge").textContent = gradeText;
+
+      // Group performance by subtopic in logical syllabus order
+      const subtopicOrder = [
+        "2.1 Parts of plants",
+        "2.2 Plants need water",
+        "2.3 Plants need sunlight",
+        "2.4 Plants need warmth",
+        "2.5 Healthy plants",
+        "2.6 Bees need flowering plants",
+        "3.1 Models and representations",
+        "3.2 Classifying animals",
+        "3.3 Growing and changing",
+        "3.4 Your brain",
+        "3.5 Your heart",
+        "3.6 Your stomach and intestines",
+        "3.7 Your lungs"
+      ];
+
+      const breakdownGrid = document.getElementById("breakdownGrid");
+      breakdownGrid.innerHTML = "";
+
+      subtopicOrder.forEach((sub) => {
+        const subQs = questions.filter((q) => q.subtopic === sub);
+        const subCorrect = subQs.filter((q) => q.isCorrect === true).length;
+        const subTotal = subQs.length;
+        const subPct = Math.round((subCorrect / subTotal) * 100);
+        const isTopic2 = sub.startsWith("2.");
+
+        let barColor = "bg-emerald-500";
+        if (subPct < 50) barColor = "bg-rose-500";
+        else if (subPct < 80) barColor = "bg-amber-500";
+
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold ${isTopic2 ? "text-emerald-800" : "text-sky-800"}">${sub}</span>
+            <span class="text-xs font-extrabold text-slate-800">${subCorrect}/${subTotal} (${subPct}%)</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${subPct}%"></div>
+          </div>
+        `;
+        breakdownGrid.appendChild(card);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ================= EVENT LISTENERS =================
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyFilter(btn.getAttribute("data-filter"));
+      });
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentFilteredPos > 0) {
+        currentFilteredPos--;
+        renderPalette();
+        renderCurrentQuestion();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentFilteredPos < filteredIndices.length - 1) {
+        currentFilteredPos++;
+        renderPalette();
+        renderCurrentQuestion();
+      } else {
+        requestFinishExam();
+      }
+    });
+
+    document.getElementById("finishExamBtn").addEventListener("click", requestFinishExam);
+
+    document.getElementById("cancelFinishBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+    });
+
+    document.getElementById("confirmFinishBtn").addEventListener("click", () => {
+      submitExam("Submitted by Student");
+    });
+
+    document.getElementById("reviewAnswersBtn").addEventListener("click", () => {
+      document.getElementById("reportSection").classList.add("hidden");
+      document.getElementById("examWorkspace").classList.remove("hidden");
+      applyFilter("ALL");
+    });
+
+    document.getElementById("restartExamBtn").addEventListener("click", () => {
+      initExam();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Start exam automatically on page load
+    window.addEventListener("DOMContentLoaded", initExam);
+  </script>
+</body>
+</html>
